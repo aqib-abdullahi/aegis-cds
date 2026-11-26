@@ -27,6 +27,20 @@ class RetrievedEvidence(BaseModel):
     linked_hypothesis_ids: list[str] = Field(..., description="which hypotheses this evidence informs, e.g., ('H-01')")
     relevance_note: str = Field(..., description="How this guideline applies to the patient's specific values")
     
+class ClinicalCritique(BaseModel):
+    """Challenge raised by the clinical challenger agent."""
+    critique_id: str = Field(..., description="Unique ID like C-01, C-02")
+    target_hypothesis_id: str = Field(..., description="Which hypothesis is being challenged")
+    critique_type: Literal[
+        "missing_baseline_or_context",
+        "lab_Artifact_or_error",
+        "premature closure",
+        "treatment_tradeoff_risk",
+    ]
+    argument: str = Field(..., description="specific clinical objection or alternative explanation")
+    missing_data_needed: list[str] = Field(..., description="Tests, vitals or history needed to resolve this doubt")
+    severity: Literal["high", "medium", "low"]
+    
 class ClinicalState(BaseModel):
     """Shared state object passed between agents"""
     case_id: str
@@ -36,3 +50,4 @@ class ClinicalState(BaseModel):
     patient_facts: list[PatientFact] = Field(default_factory=list)
     initial_hypotheses: list[ClinicalHypothesis] = Field(default_factory=list)
     retrieved_evidence: list[RetrievedEvidence] = Field(default_factory=list)
+    challenger_critiques: list[ClinicalCritique] = Field(default_factory=list)
