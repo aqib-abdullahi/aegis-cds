@@ -29,8 +29,8 @@ STRICT RULES:
 
 #FALLBACK
 FREE_MODELS = [
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-3.6-flash",
 ]
 
@@ -70,7 +70,7 @@ def run_case_synthesis(state: ClinicalState) -> ClinicalState:
             return state
         
         except errors.APIError as err:
-            print("[Case Analystt] {model_name} unavailable ({err.code}), trying fallback")
+            print("[Case Analyst] {model_name} unavailable ({err.code}), trying fallback")
             last_error = err
     
     raise RuntimeError(f"All free-tier models failed. Last error: {last_error}")

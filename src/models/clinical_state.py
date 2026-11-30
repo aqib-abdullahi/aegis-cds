@@ -41,6 +41,24 @@ class ClinicalCritique(BaseModel):
     missing_data_needed: list[str] = Field(..., description="Tests, vitals or history needed to resolve this doubt")
     severity: Literal["high", "medium", "low"]
     
+class ClinicalRecommendation(BaseModel):
+    """A single auditable action or verification step for human clinician review"""
+    recommendation_id: str = Field(..., description="unique ID like R-01, R-02")
+    priority: Literal["immediate_verifivation", "medication_review", "monitoring"]
+    proposed_action: str = Field(..., description="Actionable consideration phrased for human clinician review")
+    rationale: str = Field(..., description="how this reconciles the clinical evidence and safety critiques")
+    linked_fact_ids: list[str] = Field(..., description="exact patient fact IDs supporting the step")
+    linked_evidence_ids: list[str] = Field(..., description="exact guideline IDs supporting this step")
+    addressed_critique_ids: str = Field(..., description="critiques IDs resolved by this step (use [] if none)")
+    
+class TraceableBrief(BaseModel):
+    """final human-in-the-loop clinical decision support summary"""
+    review_status: Literal["pending_human_clinician_review"] = "pending_human_clinician_review"
+    clinical_summary: str = Field(..., description="Concise 2-3 sentence synthesis for the clinician")
+    recommendations: list[ClinicalRecommendation] = Field(..., description="List of traceable clinical actions")
+    missing_information_checklist: list[str] = Field(..., description="Deduplicated missing tests/history needed")
+    safety_gate_passed: bool = Field(default=False)
+
 class ClinicalState(BaseModel):
     """Shared state object passed between agents"""
     case_id: str
@@ -51,3 +69,4 @@ class ClinicalState(BaseModel):
     initial_hypotheses: list[ClinicalHypothesis] = Field(default_factory=list)
     retrieved_evidence: list[RetrievedEvidence] = Field(default_factory=list)
     challenger_critiques: list[ClinicalCritique] = Field(default_factory=list)
+    final_brief: Optional[TraceableBrief] = None
