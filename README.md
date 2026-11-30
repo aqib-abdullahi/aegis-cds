@@ -1,4 +1,4 @@
-# 🛡️ Aegis-CDS
+# Aegis-CDS
 ### Safety-First Multi-Agent Clinical Decision Support System
 
 <p align="center">
